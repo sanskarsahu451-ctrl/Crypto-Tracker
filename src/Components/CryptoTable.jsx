@@ -7,15 +7,26 @@ const CryptoTable = () => {
   const [selected, setSelected] = useState(null);
   const [sortType, setSortType] = useState("market_cap");
 
+  // ✅ Safe format helpers
+  const formatNumber = (num, digits = 2) => {
+    if (num === null || num === undefined) return "N/A";
+    return num.toFixed(digits);
+  };
+
+  const formatCurrency = (num) => {
+    if (num === null || num === undefined) return "N/A";
+    return num.toLocaleString();
+  };
+
   if (loading) return <p className="p-10">Loading...</p>;
 
+  // ✅ Safe sorting (handles null values)
   const sortedCoins = [...coins]
-    .sort((a, b) => b[sortType] - a[sortType])
+    .sort((a, b) => (b[sortType] ?? 0) - (a[sortType] ?? 0))
     .slice(0, 100);
 
   return (
     <div className="p-10">
-
       {/* TABLE */}
       <div className="bg-[#111827] rounded-xl p-6">
 
@@ -38,27 +49,36 @@ const CryptoTable = () => {
             <p>{i + 1}</p>
 
             <div className="flex gap-2 items-center">
-              <img src={coin.image} className="w-6" />
+              <img src={coin.image} className="w-6" alt={coin.name} />
               {coin.name}
             </div>
 
-            <p>${coin.current_price.toFixed(2)}</p>
+            {/* ✅ SAFE VALUES */}
+            <p>${formatNumber(coin.current_price)}</p>
 
-            <p>${coin.market_cap.toLocaleString()}</p>
+            <p>${formatCurrency(coin.market_cap)}</p>
 
-            <p>${coin.total_volume.toLocaleString()}</p>
+            <p>${formatCurrency(coin.total_volume)}</p>
 
-            <p className={`px-2 py-1 rounded text-sm w-fit ${
-                  coin.price_change_percentage_24h > 0
-                    ? "bg-green-500/20 text-green-400"
-                    : "bg-red-500/20 text-red-400"
-                }`}>{coin.price_change_percentage_24h.toFixed(2)}%</p>
+            <p
+              className={`px-2 py-1 rounded text-sm w-fit ${
+                (coin.price_change_percentage_24h ?? 0) > 0
+                  ? "bg-green-500/20 text-green-400"
+                  : "bg-red-500/20 text-red-400"
+              }`}
+            >
+              {formatNumber(coin.price_change_percentage_24h)}%
+            </p>
 
-                <p className={`px-2 py-1 rounded text-sm w-fit ${
-                  coin.price_change_percentage_7d > 0
-                    ? "bg-green-500/20 text-green-400"
-                    : "bg-red-500/20 text-red-400"
-                }`}>{coin.price_change_percentage_7d?.toFixed(2)}%</p>
+            <p
+              className={`px-2 py-1 rounded text-sm w-fit ${
+                (coin.price_change_percentage_7d ?? 0) > 0
+                  ? "bg-green-500/20 text-green-400"
+                  : "bg-red-500/20 text-red-400"
+              }`}
+            >
+              {formatNumber(coin.price_change_percentage_7d)}%
+            </p>
           </div>
         ))}
       </div>
