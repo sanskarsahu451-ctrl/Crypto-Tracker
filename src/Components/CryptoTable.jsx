@@ -7,7 +7,7 @@ const CryptoTable = () => {
   const [selected, setSelected] = useState(null);
   const [sortType, setSortType] = useState("market_cap");
 
-  // ✅ Safe format helpers
+  //  Safe format helpers
   const formatNumber = (num, digits = 2) => {
     if (num === null || num === undefined) return "N/A";
     return num.toFixed(digits);
@@ -20,7 +20,7 @@ const CryptoTable = () => {
 
   if (loading) return <p className="p-10">Loading...</p>;
 
-  // ✅ Safe sorting (handles null values)
+  // Safe sorting (handles null values)
   const sortedCoins = [...coins]
     .sort((a, b) => (b[sortType] ?? 0) - (a[sortType] ?? 0))
     .slice(0, 100);
