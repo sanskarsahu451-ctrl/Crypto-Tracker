@@ -1,0 +1,200 @@
+import useCoinData from "../hooks/useCoinData";
+import { LineChart, Line, ResponsiveContainer } from "recharts";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+
+const TABS = ["Coins", "Favorites", "Notable Portfolios", "NFTs"];
+
+const Sparkline = ({ data = [], positive }) => {
+  const points = data.slice(-7).map((price, i) => ({ v: price }));
+  return (
+    <ResponsiveContainer width="100%" height={40}>
+      <LineChart data={points}>
+        <Line
+          type="monotone"
+          dataKey="v"
+          dot={false}
+          strokeWidth={1.5}
+          stroke={positive ? "#22c55e" : "#ef4444"}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+};
+
+const CoinsTable = () => {
+  const { coins, loading } = useCoinData();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("Coins");
+  const [favorites, setFavorites] = useState(new Set());
+
+  const toggleFavorite = (id, e) => {
+    e.stopPropagation();
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const displayed =
+    activeTab === "Favorites"
+      ? coins.filter((c) => favorites.has(c.id)).slice(0, 5)
+      : coins.slice(0, 5);
+
+  return (
+    <div className="px-6 md:px-10 mt-16 text-white">
+
+      {/* TABS */}
+      <div className="flex items-center gap-1 mb-6 border-b border-gray-800">
+        {TABS.map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium transition-all
+              ${activeTab === tab
+                ? "text-white border-b-2 border-orange-500 -mb-px"
+                : "text-gray-500 hover:text-gray-300"
+              }`}
+          >
+            {tab === "Coins" && (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10" /><path d="M12 6v12M9 9h4.5a1.5 1.5 0 010 3H10.5a1.5 1.5 0 000 3H15"/>
+              </svg>
+            )}
+            {tab === "Favorites" && (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            )}
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      {/* TABLE */}
+      <div className="bg-[#111827] rounded-2xl overflow-hidden shadow-xl border border-gray-800/60 max-w-5xl mx-auto">
+
+        {/* HEAD ROW */}
+        <div className="grid grid-cols-[32px_40px_1fr_120px_110px_140px] items-center px-4 py-3 text-xs text-gray-500 uppercase tracking-wider border-b border-gray-800">
+          <span />
+          <span>#</span>
+          <span>Name</span>
+          <span className="text-right">Price</span>
+          <span className="text-right">24h Change</span>
+          <span className="text-right pr-2">Price Graph (7D)</span>
+        </div>
+
+        {/* LOADING */}
+        {loading && (
+          <>
+            {[...Array(5)].map((_, i) => (
+              <div
+                key={i}
+                className="grid grid-cols-[32px_40px_1fr_120px_110px_140px] items-center px-4 py-4 border-b border-gray-800/60"
+              >
+                <div className="w-4 h-4 rounded bg-gray-800 animate-pulse" />
+                <div className="w-4 h-3 rounded bg-gray-800 animate-pulse" />
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-gray-800 animate-pulse" />
+                  <div className="w-24 h-3 rounded bg-gray-800 animate-pulse" />
+                </div>
+                <div className="w-20 h-3 rounded bg-gray-800 animate-pulse ml-auto" />
+                <div className="w-14 h-6 rounded bg-gray-800 animate-pulse ml-auto" />
+                <div className="w-full h-8 rounded bg-gray-800 animate-pulse" />
+              </div>
+            ))}
+          </>
+        )}
+
+        {/* DATA ROWS */}
+        {!loading && displayed.map((coin, index) => {
+          const price = coin.current_price;
+          const change = coin.price_change_percentage_24h;
+          const positive = change >= 0;
+          const isFav = favorites.has(coin.id);
+
+          return (
+            <div
+              key={coin.id}
+              onClick={() => navigate(`/coin/${coin.id}`)}
+              className="grid grid-cols-[32px_40px_1fr_120px_110px_140px] items-center px-4 py-3.5 border-b border-gray-800/60 hover:bg-white/[0.03] transition-colors cursor-pointer group"
+            >
+              {/* STAR */}
+              <button
+                onClick={(e) => toggleFavorite(coin.id, e)}
+                className={`transition-colors ${isFav ? "text-orange-400" : "text-gray-700 hover:text-gray-400"}`}
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill={isFav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+              </button>
+
+              {/* INDEX */}
+              <p className="text-sm text-gray-500">{index + 1}</p>
+
+              {/* NAME */}
+              <div className="flex items-center gap-3 min-w-0">
+                <img src={coin.image} className="w-8 h-8 rounded-full flex-shrink-0" alt={coin.name} />
+                <div className="min-w-0">
+                  <p className="font-medium text-sm text-white truncate">{coin.name}</p>
+                  <p className="text-xs text-gray-500 uppercase">{coin.symbol}</p>
+                </div>
+              </div>
+
+              {/* PRICE */}
+              <p className="text-sm font-medium text-right tabular-nums">
+                ${price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </p>
+
+              {/* CHANGE */}
+              <div className="flex justify-end">
+                <span className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-md tabular-nums
+                  ${positive ? "bg-green-500/10 text-green-400" : "bg-red-500/10 text-red-400"}`}
+                >
+                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                    {positive
+                      ? <path d="M18 15l-6-6-6 6"/>
+                      : <path d="M6 9l6 6 6-6"/>
+                    }
+                  </svg>
+                  {Math.abs(change).toFixed(2)}%
+                </span>
+              </div>
+
+              {/* SPARKLINE */}
+              <div className="w-full">
+                <Sparkline
+                  data={coin.sparkline_in_7d?.price ?? []}
+                  positive={positive}
+                />
+              </div>
+            </div>
+          );
+        })}
+
+        {/* EMPTY FAVORITES */}
+        {!loading && activeTab === "Favorites" && displayed.length === 0 && (
+          <div className="py-16 text-center text-gray-600 text-sm">
+            <svg className="w-10 h-10 mx-auto mb-3 text-gray-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            Star a coin to add it to your favorites
+          </div>
+        )}
+      </div>
+
+      {/* SEE MORE BUTTON */}
+      <div className="flex justify-center mt-6">
+        <button
+          onClick={() => navigate("/cryptos")}
+          className="px-6 py-2.5 rounded-full text-sm border border-gray-700 text-gray-400 hover:border-orange-500 hover:text-orange-500 transition-all"
+        >
+          See More Coins
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default CoinsTable;

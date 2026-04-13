@@ -7,7 +7,7 @@ const useCoinData = () => {
 
   const [coins, setCoins] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null); // ✅ added error state
+  const [error, setError] = useState(null); 
 
   useEffect(() => {
     const fetchData = async () => {
@@ -15,12 +15,11 @@ const useCoinData = () => {
       setError(null);
 
       try {
-        // ✅ single API call with currency
         const listings = await getCoinListings(currency);
         setCoins(listings);
       } catch (err) {
         console.error(err);
-        setError("Failed to fetch coin data"); // ✅ better error handling
+        setError("Failed to fetch coin data");
       } finally {
         setLoading(false);
       }
@@ -29,7 +28,7 @@ const useCoinData = () => {
     fetchData();
   }, [currency]);
 
-  return { coins, loading, error }; // ✅ return error also
+  return { coins, loading, error }; 
 };
 
 export default useCoinData;

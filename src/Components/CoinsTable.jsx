@@ -24,7 +24,7 @@ const CoinsTable = () => {
       </div>
 
       {/* TABLE */}
-      <div className="bg-[#111827] rounded-2xl p-6">
+      <div className="bg-[#111827] mx-auto rounded-2xl p-3 w-250 shadow-xl">
 
         {/* HEAD ROW */}
         <div className="grid grid-cols-4 text-gray-400 text-sm pb-4 border-b border-gray-700">
@@ -80,7 +80,7 @@ const CoinsTable = () => {
 
       {/* BUTTON */}
       <div className="flex justify-center mt-6">
-        <button onClick={() => navigate("/cryptos")} className="px-6 py-3 rounded-full border border-gray-600 hover:border-orange-500 transition">
+        <button onClick={() => navigate("/cryptos")} className="px-6 py-3 rounded-full cursor-pointer border border-gray-600 hover:border-orange-500 transition">
           See More Coins
         </button>
       </div>
